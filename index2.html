@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIT-ADT Comprehensive Booking Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d47a1; /* MIT Blue */
+            --secondary-color: #ff6f00; /* MIT Orange/Accent */
+            --success-color: #4CAF50;
+            --error-color: #F44336;
+            --background-light: #f5f8ff;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--background-light), #e3f2fd);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Global Playful Cursor --- */
+        button, select {
+            cursor: pointer;
+        }
+
+        /* --- Header & Animation --- */
+        header {
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 5%;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header img {
+            height: 50px;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        header img:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        header h1 {
+            font-size: 24px;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+        }
+
+        /* --- Main Layout: Two Columns for Forms on Desktop --- */
+        .forms-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Changed from 3 to 2 for cleaner scaling with 4 cards */
+            gap: 30px;
+            margin: 40px 5% 20px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            padding: 30px;
+            transition: all 0.5s ease;
+            animation: fadeInScale 0.8s ease-out;
+            border-top: 5px solid var(--primary-color);
+            cursor: pointer; /* Indicate interactivity */
+        }
+        
+        /* CARD HOVER EFFECT: LIFT AND SHADOW */
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        #slot-booking-section {
+             border-top-color: var(--secondary-color);
+        }
+        
+        #participation-section {
+             border-top-color: var(--success-color);
+        }
+
+        #guest-participation-section {
+            border-top-color: #3f51b5; /* New color for guest card */
+        }
+
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        /* --- Form Elements --- */
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 8px rgba(255, 111, 0, 0.3);
+            outline: none;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            /* Added transition for all transforms */
+            transition: all 0.1s ease-out; 
+        }
+
+        /* BUTTON HOVER EFFECT: POP, LIFT, AND ROTATE (Funny Action) */
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-4px) scale(1.03) rotate(1deg);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            /* Add a rapid, subtle jiggle for an extra "funny" feel */
+            animation: jiggle 0.3s infinite alternate;
+        }
+
+        @keyframes jiggle {
+            from { transform: translateY(-4px) scale(1.03) rotate(1deg); }
+            to { transform: translateY(-2px) scale(1.02) rotate(-1deg); }
+        }
+        
+        .booking-input-group {
+            margin-bottom: 15px;
+        }
+
+        /* --- Global Sections (Events, History, Admin) --- */
+        .global-section {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            padding: 30px;
+            margin: 20px 5%;
+        }
+
+        /* --- Table Styling --- */
+        .current-table, .history-table, .booking-table {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 0;
+            margin-top: 15px;
+            overflow: hidden; 
+        }
+
+        .current-table th, .current-table td, .history-table th, .history-table td, .booking-table th, .booking-table td {
+            border: 1px solid #eee;
+            text-align: center;
+            padding: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .current-table th, .history-table th, .booking-table th {
+            background: #bbdefb;
+            color: var(--primary-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .history-table tr:nth-child(even) { background: #f5f5f5; }
+        .history-table tr:hover td { background-color: #e3f2fd; }
+
+
+        /* --- Custom Notification Bar --- */
+        #notification-bar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s ease-in-out;
+        }
+
+        #notification-bar.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        #notification-bar.success { background-color: var(--success-color); }
+        #notification-bar.error { background-color: var(--error-color); }
+
+        /* --- Responsiveness for Mobile --- */
+        @media (max-width: 1024px) {
+            .forms-container {
+                grid-template-columns: 1fr; /* Stack columns on tablet/mobile */
+            }
+            .section-card {
+                min-height: auto; /* Allow height to adjust */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="https://applyexams.com/mitadtuniversity/files/top.png" alt="MIT ADT Logo" />
+        <h1>MIT-ADT Events & Facility Booking</h1>
+    </header>
+
+    <!-- Custom Notification Bar -->
+    <div id="notification-bar"></div>
+
+    <!-- Student ID for History Lookup (Centralized) -->
+    <div class="global-section" style="margin-bottom: 20px;">
+        <h2>👤 Student ID & History Lookup</h2>
+        <input type="text" id="studentId" placeholder="Enter Your Student ID (e.g., ADT24SOCB0292)" onchange="displayHistory()" />
+        <p style="font-size: 0.9em; color: #555; margin-top: 10px;">Enter your ID above to auto-load your history below.</p>
+    </div>
+
+    <!-- Main Forms Container (2x2 Grid) -->
+    <div class="forms-container">
+        
+        <!-- 1. Facility Booking -->
+        <div class="section-card" id="facility-booking-section">
+            <h2>🏛️ Facility Booking (Requires Enrollment ID)</h2>
+            <div class="booking-input-group">
+                <select id="facilityBookingFacility">
+                    <option value="">Select Facility (Requires Booking)</option>
+                    <option value="Auditorium">Auditorium</option>
+                    <option value="Sports Ground">Sports Ground</option>
+                    <option value="Projector Room">Projector Room</option>
+                    <option value="Classroom">Classroom</option>
+                </select>
+                <input type="text" id="facilityBookingEventName" placeholder="Event Name / Purpose" />
+                <input type="date" id="facilityBookingDate" />
+                <input type="time" id="facilityBookingTime" />
+                <button onclick="handleFacilityBooking()">Book Facility</button>
+            </div>
+        </div>
+
+        <!-- 2. Gym/Swimming Slot Booking -->
+        <div class="section-card" id="slot-booking-section">
+            <h2>🏊 Slot Booking (Limit 25/slot, Requires Enrollment ID)</h2>
+            <div class="booking-input-group">
+                <select id="slotBookingFacility">
+                    <option value="">Select Facility (Slot-Based)</option>
+                    <option value="Gym">Gym</option>
+                    <option value="Swimming Pool">Swimming Pool</option>
+                </select>
+                <input type="text" id="slotBookingEventName" placeholder="Activity (e.g., Weightlifting, Lap Swimming)" />
+                <input type="date" id="slotBookingDate" />
+                <select id="slotBookingTimeSlot">
+                    <option value="">Select Time Slot</option>
+                    <option value="4:00 PM - 5:00 PM (Boys)">4:00 PM - 5:00 PM (Boys)</option>
+                    <option value="5:00 PM - 6:00 PM (Girls)">5:00 PM - 6:00 PM (Girls)</option>
+                </select>
+                <button onclick="handleSlotBooking()">Register Slot</button>
+            </div>
+        </div>
+
+        <!-- 3. Enrollment Participation -->
+        <div class="section-card" id="participation-section">
+            <h2>🎉 Enrollment Participation (Requires Enrollment ID)</h2>
+            <div class="booking-input-group">
+                <select id="participationEvent">
+                    <option value="">Select Event to Participate</option>
+                    <option value="Enrollment: Annual Design Hackathon">Annual Design Hackathon</option>
+                    <option value="Enrollment: International Robotics Seminar">International Robotics Seminar</option>
+                    <option value="Enrollment: Cultural Fest Auditions">Cultural Fest Auditions</option>
+                </select>
+                <input type="text" id="participationDetails" placeholder="Participation Type (e.g., Debate, Solo Dance)" />
+                <input type="date" id="participationDate" />
+                <input type="time" id="participationTime" />
+                <button onclick="handleParticipation()">Register for Event</button>
+            </div>
+        </div>
+
+        <!-- 4. Guest/Non-ID Participation (New Section) -->
+        <div class="section-card" id="guest-participation-section">
+            <h2>⭐ Guest/Non-ID Participation (Name Only)</h2>
+            <div class="booking-input-group">
+                <input type="text" id="guestName" placeholder="Your Full Name (Mandatory)" />
+                <select id="guestParticipationEvent">
+                    <option value="">Select Event to Participate</option>
+                    <option value="Guest: Annual Design Hackathon">Annual Design Hackathon</option>
+                    <option value="Guest: International Robotics Seminar">International Robotics Seminar</option>
+                    <option value="Guest: Cultural Fest Auditions">Cultural Fest Auditions</option>
+                </select>
+                <input type="text" id="guestParticipationDetails" placeholder="Participation Type (e.g., Spectator, Volunteer)" />
+                <input type="date" id="guestParticipationDate" />
+                <button onclick="handleGuestParticipation()">Guest Register</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Current Events Section -->
+    <section class="global-section">
+        <h2>📅 Upcoming University Events</h2>
+        <table class="current-table" id="currentEventsTable">
+            <tr>
+                <th>Event Name</th>
+                <th>Facility</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+            <!-- Updated upcoming events -->
+            <tr><td>Annual Design Hackathon</td><td>Projector Room</td><td>2025-11-20</td><td>09:30 AM</td></tr>
+            <tr><td>Intra-College Sports Meet</td><td>Sports Ground</td><td>2025-12-05</td><td>08:00 AM</td></tr>
+            <tr><td>International Robotics Seminar</td><td>Auditorium</td><td>2026-01-15</td><td>01:00 PM</td></tr>
+            <tr><td>Cultural Fest Auditions</td><td>Classroom</td><td>2026-02-01</td><td>04:00 PM</td></tr>
+        </table>
+    </section>
+
+    <!-- Student History Section -->
+    <section class="global-section">
+        <h2>📚 Your History (Filtered by ID)</h2>
+        <table class="history-table" id="studentHistoryTable">
+            <tr>
+                <th>Type</th>
+                <th>Facility / Event</th>
+                <th>Details</th>
+                <th>Date</th>
+                <th>Time / Slot</th>
+            </tr>
+            <tr><td colspan="5">Enter your Student ID (e.g., ADT...) in the box above to see your history.</td></tr>
+        </table>
+    </section>
+    
+    <!-- All Bookings Section (Admin View) -->
+    <section class="global-section">
+        <h2>📋 All Records (Admin View)</h2>
+        <table class="booking-table" id="bookingsTable">
+            <tr>
+                <th>Student ID</th>
+                <th>Type</th>
+                <th>Facility / Event</th>
+                <th>Details</th>
+                <th>Date</th>
+                <th>Time / Slot</th>
+            </tr>
+        </table>
+    </section>
+    
+    <script>
+        // --- Custom Notification System ---
+        function showNotification(message, type = 'success') {
+            const bar = document.getElementById('notification-bar');
+            bar.textContent = message;
+            bar.className = 'show ' + type;
+
+            setTimeout(() => {
+                bar.className = '';
+            }, 3000); 
+        }
+
+        // --- Validation Helpers ---
+        function isValidStudentId(id) {
+            // Must start with 'ADT' (case-insensitive) followed by other characters
+            return id && /^adt/i.test(id.trim());
+        }
+
+        function getStudentId() {
+            return document.getElementById('studentId').value.trim().toUpperCase();
+        }
+        
+        // --- Core Booking Logic Functions ---
+
+        function handleFacilityBooking() {
+            const id = getStudentId();
+            const facility = document.getElementById('facilityBookingFacility').value;
+            const event = document.getElementById('facilityBookingEventName').value.trim();
+            const date = document.getElementById('facilityBookingDate').value;
+            const time = document.getElementById('facilityBookingTime').value;
+
+            if (!isValidStudentId(id)) {
+                showNotification('🚨 Invalid enrollment ID format. Must start with ADT.', 'error');
+                return;
+            }
+
+            if (!facility || !event || !date || !time) {
+                showNotification('🚨 Please ensure all fields are filled.', 'error');
+                return;
+            }
+
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+            // Check for conflict (Facility + Date + Time)
+            const conflict = bookings.find(b => 
+                b.type === 'Facility' && 
+                b.facility === facility && 
+                b.date === date && 
+                b.time === time
+            );
+            
+            if (conflict) {
+                showNotification(`❌ Conflict: ${facility} is already booked by ${conflict.id} on ${date} at ${time}.`, 'error');
+                return;
+            }
+
+            const booking = { id, type: 'Facility', facility: facility, event, date, time };
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            showNotification(`✅ Enrollment ID submitted: ${id}. Facility Booking successful! ${facility} reserved for ${event}.`, 'success');
+            displayAllBookings();
+            displayHistory();
+        }
+
+        function handleSlotBooking() {
+            const SLOT_LIMIT = 25;
+            const id = getStudentId();
+            const facility = document.getElementById('slotBookingFacility').value;
+            const event = document.getElementById('slotBookingEventName').value.trim();
+            const date = document.getElementById('slotBookingDate').value;
+            const time = document.getElementById('slotBookingTimeSlot').value; // This is the slot value
+
+            if (!isValidStudentId(id)) {
+                showNotification('🚨 Invalid enrollment ID format. Must start with ADT.', 'error');
+                return;
+            }
+
+            if (!facility || !event || !date || !time) {
+                showNotification('🚨 Please fill all Slot Booking details.', 'error');
+                return;
+            }
+            
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+            // 1. Check for slot limit
+            const bookedSlots = bookings.filter(b => 
+                b.type === 'Slot' && 
+                b.facility === facility && 
+                b.date === date && 
+                b.time === time
+            );
+            
+            if (bookedSlots.length >= SLOT_LIMIT) {
+                showNotification(`🛑 All ${SLOT_LIMIT} slots for ${facility} (${time}) on ${date} are booked.`, 'error');
+                return;
+            }
+
+            // 2. Check if this student already booked this exact slot/date
+            const studentConflict = bookedSlots.find(b => b.id === id);
+            if (studentConflict) {
+                 showNotification(`⚠️ You have already booked the ${facility} slot (${time}) on ${date}.`, 'error');
+                 return;
+            }
+            
+            const booking = { id, type: 'Slot', facility: facility, event, date, time };
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            const remaining = SLOT_LIMIT - bookedSlots.length - 1; // -1 for the current booking
+            showNotification(`🎉 Enrollment ID submitted: ${id}. Slot Registration successful! ${remaining} slots remaining.`, 'success');
+            displayAllBookings();
+            displayHistory();
+        }
+
+        function handleParticipation() {
+            const id = getStudentId();
+            const eventFacility = document.getElementById('participationEvent').value;
+            const participationDetails = document.getElementById('participationDetails').value.trim();
+            const date = document.getElementById('participationDate').value;
+            const time = document.getElementById('participationTime').value;
+
+            if (!isValidStudentId(id)) {
+                showNotification('🚨 Invalid enrollment ID format. Must start with ADT.', 'error');
+                return;
+            }
+
+            if (!eventFacility || !participationDetails || !date || !time) {
+                showNotification('🚨 Please fill all Participation details.', 'error');
+                return;
+            }
+            
+            const eventName = eventFacility.replace('Enrollment: ', '');
+
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            
+            // Check if student already registered for this event on this date
+            const studentConflict = bookings.find(b => 
+                b.type === 'Participation' && 
+                b.facility === eventFacility && 
+                b.date === date && 
+                b.id === id
+            );
+            
+            if (studentConflict) {
+                 showNotification(`⚠️ You are already registered for ${eventName} on ${date}.`, 'error');
+                 return;
+            }
+
+
+            const booking = { id, type: 'Participation', facility: eventFacility, event: participationDetails, date, time };
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            showNotification(`🥳 Enrollment ID submitted: ${id}. Participation successfully registered for ${eventName}!`, 'success');
+            displayAllBookings();
+            displayHistory();
+        }
+        
+        function handleGuestParticipation() {
+            const name = document.getElementById('guestName').value.trim();
+            const eventFacility = document.getElementById('guestParticipationEvent').value;
+            const participationDetails = document.getElementById('guestParticipationDetails').value.trim();
+            const date = document.getElementById('guestParticipationDate').value;
+            
+            if (!name || !eventFacility || !participationDetails || !date) {
+                showNotification('🚨 Please fill all Guest Participation details (Name and Event).', 'error');
+                return;
+            }
+            
+            const eventName = eventFacility.replace('Guest: ', '');
+
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            
+            // Generate a simple guest ID for tracking
+            const guestId = `GUEST_${name.toUpperCase().replace(/\s/g, '-')}_${new Date().getTime()}`;
+
+            const booking = { 
+                id: guestId, 
+                type: 'Guest Participation', 
+                facility: eventFacility, 
+                event: participationDetails, 
+                date, 
+                time: 'N/A' 
+            };
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            showNotification(`✨ Guest registration successful for ${eventName}!`, 'success');
+            displayAllBookings();
+        }
+
+
+        // --- Display Functions ---
+        
+        function displayAllBookings() {
+            const table = document.getElementById('bookingsTable');
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            table.innerHTML = '<tr><th>Student ID</th><th>Type</th><th>Facility / Event</th><th>Details</th><th>Date</th><th>Time / Slot</th></tr>';
+            
+            // Sort by Date
+            bookings.sort((a, b) => {
+                if (a.date !== b.date) return new Date(a.date) - new Date(b.date);
+                return a.time.localeCompare(b.time);
+            });
+            
+            bookings.forEach(b => {
+                const row = `<tr><td>${b.id}</td><td>${b.type}</td><td>${b.facility.replace('Enrollment: ', '').replace('Guest: ', '')}</td><td>${b.event}</td><td>${b.date}</td><td>${b.time}</td></tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        function displayHistory() {
+            const studentId = getStudentId();
+            const table = document.getElementById('studentHistoryTable');
+            
+            table.innerHTML = '<tr><th>Type</th><th>Facility / Event</th><th>Details</th><th>Date</th><th>Time / Slot</th></tr>';
+
+            if (!studentId) {
+                const row = `<tr><td colspan="5">Enter your Student ID (e.g., ADT...) in the box above to see your history.</td></tr>`;
+                table.innerHTML += row;
+                return;
+            }
+
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const studentHistory = bookings.filter(b => b.id.startsWith(studentId)); // Filter works for both ADT IDs and generated Guest IDs
+
+            if (studentHistory.length === 0) {
+                const row = `<tr><td colspan="5">No history found for ID: ${studentId}.</td></tr>`;
+                table.innerHTML += row;
+                return;
+            }
+
+            // Sort history by date 
+            studentHistory.sort((a, b) => {
+                if (a.date !== b.date) return new Date(a.date) - new Date(b.date);
+                return a.time.localeCompare(b.time);
+            });
+            
+            studentHistory.forEach(b => {
+                const row = `<tr><td>${b.type}</td><td>${b.facility.replace('Enrollment: ', '').replace('Guest: ', '')}</td><td>${b.event}</td><td>${b.date}</td><td>${b.time}</td></tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        window.onload = function() {
+            displayAllBookings();
+        }
+    </script>
+</body>
+</html>
